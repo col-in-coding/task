@@ -1,0 +1,11 @@
+{
+  "name": "mock-server",
+  "version": "1.0.0",
+  "description": "json-server mock for the Items API",
+  "scripts": {
+    "start": "cd /mnt/e/GitHub/task/mock && json-server --watch db.json --routes routes.json --middlewares middleware.js --port 3000 --id id"
+  },
+  "dependencies": {
+    "json-server": "^0.17.4"
+  }
+}

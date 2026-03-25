@@ -1,0 +1,464 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Items API",
+    "description": "REST API for managing items. Used by the React frontend demo.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000/api",
+      "description": "Local development server"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/items": {
+      "get": {
+        "operationId": "listItems",
+        "summary": "Get a paginated list of items",
+        "tags": ["Items"],
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number (1-based)",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "example": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Number of items per page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "example": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemListResponse"
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "1",
+                      "name": "Item One",
+                      "createdAt": "2026-03-24T00:00:00.000Z",
+                      "updatedAt": "2026-03-24T00:00:00.000Z"
+                    },
+                    {
+                      "id": "2",
+                      "name": "Item Two",
+                      "createdAt": "2026-03-24T00:00:00.000Z",
+                      "updatedAt": "2026-03-24T00:00:00.000Z"
+                    }
+                  ],
+                  "total": 2,
+                  "page": 1,
+                  "pageSize": 10
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createItem",
+        "summary": "Create a new item",
+        "tags": ["Items"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateItemRequest"
+              },
+              "example": {
+                "name": "New Item"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Item created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                },
+                "example": {
+                  "id": "3",
+                  "name": "New Item",
+                  "createdAt": "2026-03-24T00:00:00.000Z",
+                  "updatedAt": "2026-03-24T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request – validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "message": "name is required",
+                  "code": "VALIDATION_ERROR",
+                  "status": 400
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/{id}": {
+      "get": {
+        "operationId": "getItemById",
+        "summary": "Get a single item by ID",
+        "tags": ["Items"],
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Item ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "1"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Item found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                },
+                "example": {
+                  "id": "1",
+                  "name": "Item One",
+                  "createdAt": "2026-03-24T00:00:00.000Z",
+                  "updatedAt": "2026-03-24T00:00:00.000Z"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "message": "Item not found",
+                  "code": "NOT_FOUND",
+                  "status": 404
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateItem",
+        "summary": "Partially update an existing item",
+        "tags": ["Items"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Item ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateItemRequest"
+              },
+              "example": {
+                "name": "Updated Name"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Item updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Item"
+                },
+                "example": {
+                  "id": "1",
+                  "name": "Updated Name",
+                  "createdAt": "2026-03-24T00:00:00.000Z",
+                  "updatedAt": "2026-03-24T12:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request – validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteItem",
+        "summary": "Delete an item by ID",
+        "tags": ["Items"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Item ID",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "1"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Item deleted successfully (no content)"
+          },
+          "404": {
+            "description": "Item not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "message": "Item not found",
+                  "code": "NOT_FOUND",
+                  "status": 404
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Optional Bearer token. Set VITE_API_TOKEN in .env if required."
+      }
+    },
+    "schemas": {
+      "Item": {
+        "type": "object",
+        "description": "A single item entity",
+        "required": ["id", "name"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier",
+            "example": "1"
+          },
+          "name": {
+            "type": "string",
+            "description": "Item name",
+            "minLength": 1,
+            "example": "Item One"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Creation timestamp (ISO 8601)",
+            "example": "2026-03-24T00:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last update timestamp (ISO 8601)",
+            "example": "2026-03-24T00:00:00.000Z"
+          }
+        }
+      },
+      "ItemListResponse": {
+        "type": "object",
+        "description": "Paginated list response for items",
+        "required": ["data"],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "description": "Array of items for the current page"
+          },
+          "total": {
+            "type": "integer",
+            "description": "Total number of items across all pages",
+            "example": 42
+          },
+          "page": {
+            "type": "integer",
+            "description": "Current page number (1-based)",
+            "example": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Number of items per page",
+            "example": 10
+          }
+        }
+      },
+      "CreateItemRequest": {
+        "type": "object",
+        "description": "Request body for creating a new item",
+        "required": ["name"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Item name",
+            "minLength": 1,
+            "example": "New Item"
+          }
+        }
+      },
+      "UpdateItemRequest": {
+        "type": "object",
+        "description": "Request body for partially updating an item (all fields optional)",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "New item name",
+            "minLength": 1,
+            "example": "Updated Name"
+          }
+        }
+      },
+      "ApiError": {
+        "type": "object",
+        "description": "Standard error response",
+        "required": ["message"],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Human-readable error message",
+            "example": "Item not found"
+          },
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code",
+            "example": "NOT_FOUND"
+          },
+          "status": {
+            "type": "integer",
+            "description": "HTTP status code",
+            "example": 404
+          }
+        }
+      }
+    }
+  }
+}

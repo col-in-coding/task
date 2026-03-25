@@ -1,12 +1,25 @@
-import { createPublicClient, createWalletClient, http, type Address } from 'viem';
-import { mainnet } from 'viem/chains';
-import { CHAIN_ID, CONTRACT_ADDRESS } from './config';
+import { createPublicClient, createWalletClient, http, type Address, defineChain } from 'viem';
+import { mainnet, sepolia } from 'viem/chains';
+import { CHAIN_ID, CONTRACT_ADDRESS, ANVIL_RPC_URL } from './config';
 
-const chain = CHAIN_ID === 1 ? mainnet : mainnet; // Add your chain (e.g. sepolia) when needed
+/** Anvil local chain definition */
+const anvil = defineChain({
+  id: 31337,
+  name: 'Anvil',
+  nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
+  rpcUrls: {
+    default: { http: [ANVIL_RPC_URL] },
+  },
+});
+
+const chain = CHAIN_ID === 1 ? mainnet : CHAIN_ID === 31337 ? anvil : sepolia;
+export { chain };
+
+const rpcUrl = CHAIN_ID === 31337 ? ANVIL_RPC_URL : undefined; // undefined = use chain default
 
 export const publicClient = createPublicClient({
   chain,
-  transport: http(),
+  transport: http(rpcUrl),
 });
 
 /**

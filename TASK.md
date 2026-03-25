@@ -39,10 +39,10 @@ Deliverables: a working React application with clear structure, type-safe API cl
 
 ### Acceptance Criteria
 
-- [ ] API base URL and auth (if any) are configurable (e.g. env vars).
-- [ ] Types match the Swagger schema (or generated from it).
-- [ ] User-facing errors are shown (e.g. toast or inline message).
-- [ ] README explains how to run the app and hit the API (and Postman).
+- [x] API base URL and auth (if any) are configurable (e.g. env vars).
+- [x] Types match the Swagger schema (or generated from it).
+- [x] User-facing errors are shown (e.g. toast or inline message).
+- [x] README explains how to run the app and hit the API (and Postman).
 
 ---
 
@@ -66,10 +66,10 @@ Deliverables: a working React application with clear structure, type-safe API cl
 
 ### Acceptance Criteria
 
-- [ ] User can connect/disconnect wallet and see address (e.g. truncated).
-- [ ] At least one read from the contract is displayed in the UI.
-- [ ] At least one write (signed transaction) is implemented with status feedback.
-- [ ] README states chain ID, contract address, and how to run a local node (if applicable).
+- [x] User can connect/disconnect wallet and see address (e.g. truncated).
+- [x] At least one read from the contract is displayed in the UI.
+- [x] At least one write (signed transaction) is implemented with status feedback.
+- [x] README states chain ID, contract address, and how to run a local node (if applicable).
 
 ---
 

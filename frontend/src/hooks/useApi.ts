@@ -1,45 +1,46 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { api } from '../api';
+import { ItemsService } from '../api/generated';
+import type { CreateItemRequest, UpdateItemRequest } from '../api/generated';
 
 /**
- * Example hook for GET list – replace path and type with your Swagger endpoints.
+ * GET /items – paginated list
  */
 export function useItemsList(params?: { page?: number; limit?: number }) {
   return useQuery({
     queryKey: ['items', params],
-    queryFn: () => api.get<{ data: unknown[] }>('/items', { params }),
+    queryFn: () => ItemsService.listItems(params?.page, params?.limit),
   });
 }
 
 /**
- * Example hook for GET by id.
+ * GET /items/:id – single item
  */
 export function useItem(id: string | null) {
   return useQuery({
     queryKey: ['items', id],
-    queryFn: () => api.get<unknown>(`/items/${id}`),
+    queryFn: () => ItemsService.getItemById(id!),
     enabled: !!id,
   });
 }
 
 /**
- * Example hook for POST create – replace path and body type with your API.
+ * POST /items – create item
  */
 export function useCreateItem() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => api.post<unknown>('/items', body),
+    mutationFn: (body: CreateItemRequest) => ItemsService.createItem(body),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['items'] }),
   });
 }
 
 /**
- * Example hook for PUT/PATCH update.
+ * PATCH /items/:id – update item
  */
 export function useUpdateItem(id: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: Record<string, unknown>) => api.patch<unknown>(`/items/${id}`, body),
+    mutationFn: (body: UpdateItemRequest) => ItemsService.updateItem(id, body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['items'] });
       queryClient.invalidateQueries({ queryKey: ['items', id] });
@@ -48,12 +49,12 @@ export function useUpdateItem(id: string) {
 }
 
 /**
- * Example hook for DELETE.
+ * DELETE /items/:id – delete item
  */
 export function useDeleteItem() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => api.delete(`/items/${id}`),
+    mutationFn: (id: string) => ItemsService.deleteItem(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['items'] }),
   });
 }
